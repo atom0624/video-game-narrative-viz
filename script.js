@@ -1,4 +1,3 @@
-// ---------- PARAMETERS (state variables) ----------
 let currentScene = 1;
 let selectedPlatform = null;
 let selectedGenre = null;
@@ -8,15 +7,14 @@ const margin = { top: 90, right: 60, bottom: 130, left: 200 };
 const width = +svg.attr("width") - margin.left - margin.right;
 const height = +svg.attr("height") - margin.top - margin.bottom;
 
-let data; // will hold the loaded CSV
+let data; 
 
-// ---------- LOAD DATA ----------
 d3.csv("data/vgsales.csv").then(rawData => {
   data = rawData;
   drawScene1();
 });
 
-// ---------- SCENE 1: Platforms overview ----------
+// Scene 1: Top 10 platforms by global sales
 function drawScene1() {
   currentScene = 1;
   svg.html("");
@@ -26,7 +24,6 @@ function drawScene1() {
   const g = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  // --- Aggregate: total global sales per platform ---
   const platformTotals = d3.rollups(
     data,
     v => d3.sum(v, d => +d.Global_Sales),
@@ -34,9 +31,8 @@ function drawScene1() {
   )
     .map(([platform, sales]) => ({ platform, sales }))
     .sort((a, b) => d3.descending(a.sales, b.sales))
-    .slice(0, 10); // top 10 platforms, keeps the chart readable
+    .slice(0, 10); 
 
-  // --- Scales ---
   const x = d3.scaleBand()
     .domain(platformTotals.map(d => d.platform))
     .range([0, width])
@@ -47,7 +43,6 @@ function drawScene1() {
     .nice()
     .range([height, 0]);
 
-  // --- Axes ---
   g.append("g")
     .attr("class", "axis")
     .attr("transform", `translate(0,${height})`)
@@ -61,20 +56,20 @@ function drawScene1() {
   g.append("text")
     .attr("class", "axis-title")
     .attr("x", width / 2)
-    .attr("y", height + 70)  // below the rotated tick labels
+    .attr("y", height + 70)  
     .attr("text-anchor", "middle")
-    .text("Platform"); // change per scene, see below
+    .text("Platform"); 
 
   // Y-axis label
   g.append("text")
     .attr("class", "axis-title")
     .attr("transform", "rotate(-90)")
     .attr("x", -height / 2)
-    .attr("y", -60)  // to the left of the tick numbers
+    .attr("y", -60)  
     .attr("text-anchor", "middle")
     .text("Global Sales (Millions)");
 
-  // --- Bars (with the trigger) ---
+  // Bars
   g.selectAll(".bar")
     .data(platformTotals)
     .join("rect")
@@ -88,7 +83,7 @@ function drawScene1() {
       drawScene2();
     });
 
-  // --- Annotation on the top platform ---
+  // Annotation for the top platform
   const top = platformTotals[0];
   g.append("text")
     .attr("class", "annotation-text")
@@ -104,7 +99,7 @@ function drawScene1() {
 }
 
 
-// ---------- SCENE 2: Genre breakdown for selected platform ----------
+// Scene 2: Genre breakdown for selected platform
 function drawScene2() {
   currentScene = 2;
   svg.html("");
@@ -114,7 +109,7 @@ function drawScene2() {
   const g = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  // --- Filter to selected platform, aggregate by genre ---
+  
   const filtered = data.filter(d => d.Platform === selectedPlatform);
 
   const genreTotals = d3.rollups(
@@ -151,16 +146,16 @@ function drawScene2() {
   g.append("text")
     .attr("class", "axis-title")
     .attr("x", width / 2)
-    .attr("y", height + 70)  // below the rotated tick labels
+    .attr("y", height + 70)  
     .attr("text-anchor", "middle")
-    .text("Genre"); // change per scene, see below
+    .text("Genre"); 
 
   // Y-axis label
   g.append("text")
     .attr("class", "axis-title")
     .attr("transform", "rotate(-90)")
     .attr("x", -height / 2)
-    .attr("y", -60)  // to the left of the tick numbers
+    .attr("y", -60)  
     .attr("text-anchor", "middle")
     .text("Global Sales (Millions)");
 
@@ -191,7 +186,7 @@ function drawScene2() {
     .text(`${top.genre} titles account for the largest share of ${selectedPlatform}'s total sales.`);
 }
 
-// ---------- SCENE 3: Title-level detail ----------
+// Scene 3: Top 10 titles for selected platform and genre
 function drawScene3() {
   currentScene = 3;
   svg.html("");
@@ -201,7 +196,7 @@ function drawScene3() {
   const g = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  // --- Filter to platform + genre, take top 10 titles by sales ---
+  
   const filtered = data
     .filter(d => d.Platform === selectedPlatform && d.Genre === selectedGenre)
     .sort((a, b) => d3.descending(+a.Global_Sales, +b.Global_Sales))
@@ -234,20 +229,20 @@ function drawScene3() {
   g.append("text")
     .attr("class", "axis-title")
     .attr("x", width / 2)
-    .attr("y", height + 90)  // below the rotated tick labels
+    .attr("y", height + 90) 
     .attr("text-anchor", "middle")
-    .text("Game Title"); // change per scene, see below
+    .text("Game Title"); 
 
   // Y-axis label
   g.append("text")
     .attr("class", "axis-title")
     .attr("transform", "rotate(-90)")
     .attr("x", -height / 2)
-    .attr("y", -60)  // to the left of the tick numbers
+    .attr("y", -60)  
     .attr("text-anchor", "middle")
     .text("Global Sales (Millions)");
 
-  // --- Tooltip div (created once, reused) ---
+  // tooltip for title-level detail
   let tooltip = d3.select("#tooltip");
   if (tooltip.empty()) {
     tooltip = d3.select("body").append("div")
@@ -283,7 +278,7 @@ function drawScene3() {
       tooltip.style("opacity", 0);
     });
 
-  // --- Annotation on the top title ---
+  // annotation for the top-selling title
   const top = filtered[0];
   g.append("text")
     .attr("class", "annotation-text")
@@ -298,7 +293,7 @@ function drawScene3() {
     .text(`${(+top.Global_Sales).toFixed(2)}M in global sales.`);
 }
 
-// ---------- TRIGGER: back button ----------
+// trigger for the back button
 d3.select("#back-btn").on("click", () => {
   if (currentScene === 3) drawScene2();
   else if (currentScene === 2) drawScene1();
