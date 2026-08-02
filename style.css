@@ -1,0 +1,57 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+
+#container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+
+#breadcrumb {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 12px;
+  align-self: flex-start;
+}
+
+.bar {
+  fill: steelblue;
+  cursor: pointer;
+}
+
+.bar:hover {
+  fill: darkorange;
+}
+
+.axis text {
+  font-size: 13px;
+}
+
+.annotation-text {
+  font-size: 14px;
+  font-weight: bold;
+  fill: #222;
+}
+
+.annotation-desc {
+  font-size: 13px;
+  fill: #444;
+}
+
+.axis-title {
+  font-size: 13px;
+  font-weight: bold;
+  fill: #333;
+}
+
+#back-btn {
+  margin-top: 16px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
