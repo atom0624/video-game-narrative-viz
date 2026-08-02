@@ -95,7 +95,7 @@ function drawScene1() {
     .attr("class", "annotation-desc")
     .attr("x", 0)
     .attr("y", -32)
-    .text(`${top.sales.toFixed(0)}M in total global sales — nearly 30% more than the next platform.`);
+    .text(`${top.sales.toFixed(0)}M in total global sales: nearly 30% more than the next platform.`);
 }
 
 
